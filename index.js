@@ -1,4 +1,4 @@
-const express = require('express');
+const { GoogleGenAI } = require("@google/genai"); // Use GoogleGenAI, not GoogleGenerativeAI
 const { GoogleGenerativeAI } = require("@google/genai");
 const app = express();
 app.use(express.json());
@@ -15,12 +15,15 @@ app.post('/bfhl', async (req, res) => {
         const input = req.body[key];
         let data = "Not Processed";
 
-        if (key === 'AI') {
-            const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-            const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-            const result = await model.generateContent(input + " Answer in one word.");
-            data = result.response.text().trim();
-        } else {
+if (key === 'AI') {
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const response = await ai.models.generateContent({
+        model: 'gemini-2.0-flash', // Use gemini-2.0-flash (newest)
+        contents: [{ role: 'user', parts: [{ text: input + " Answer in one word." }] }]
+    });
+    data = response.text.trim();
+}
+         else {
             // Placeholder for other math logic
             data = "Logic placeholder for " + key;
         }
